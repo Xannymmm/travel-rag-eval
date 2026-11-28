@@ -1,0 +1,63 @@
+name: M3 retrieval and M2 integration tests
+
+on:
+  push:
+    branches:
+      - m3-retrieval
+  pull_request:
+    branches:
+      - main
+      - m2-vector
+    paths:
+      - "src/retrieval.py"
+      - "main.py"
+      - "src/m2_adapter.py"
+      - "src/embeddings.py"
+      - "src/vector_store.py"
+      - "src/config.py"
+      - "config.yaml"
+      - "requirements.txt"
+      - "tests/test_retrieval.py"
+      - "tests/test_main_entry.py"
+      - "tests/test_m2_integration.py"
+      - "tests/test_official_m1_runner.py"
+      - "scripts/run_m3_official_m1.py"
+      - ".github/workflows/m3-retrieval-tests.yml"
+      - ".github/workflows/m3-real-wikivoyage.yml"
+
+jobs:
+  retrieval-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check out the M4 generation contract for integration regression tests
+        uses: actions/checkout@v4
+        with:
+          ref: m4-generation
+          path: m4-source
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install offline integration dependencies
+        run: python -m pip install numpy PyYAML
+      - name: Run M4 generation and API adapter tests (offline)
+        working-directory: m4-source
+        run: python -m unittest discover -s tests -v
+      - name: Run M2 pipeline tests
+        run: python tests/test_pipeline.py
+      - name: Run M3 unit tests
+        run: python -m unittest discover -s tests -p "test_retrieval.py" -v
+      - name: Run M3 main CLI and M4 approval-gate tests
+        run: python -m unittest discover -s tests -p "test_main_entry.py" -v
+      - name: Run official M1 provenance and QA mapping tests
+        run: python -m unittest discover -s tests -p "test_official_m1_runner.py" -v
+      - name: Run supplemental source-anchor mapping tests
+        run: python -m unittest discover -s tests -p "test_supplemental_m1_eval.py" -v
+      - name: Run M2-M3 integration tests
+        run: python -m unittest discover -s tests -p "test_m2_integration.py" -v

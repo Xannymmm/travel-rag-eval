@@ -1,0 +1,20 @@
+{
+    "doc_id": "DOC04",
+    "title": "Lantau Island",
+    "source": "Wikivoyage",
+    "revision_id": 5351791,
+    "source_url": "https://en.wikivoyage.org/w/index.php?oldid=5351791",
+    "license": "CC BY-SA 4.0",
+    "raw_file": "doc04_wikivoyage.html",
+    "raw_sha256": "5b40091dd49e17aa96eaff6bff5beaaa7cd31b7f1fb5e2d687f8c6c6eb56ac3f",
+    "original_html_bytes": 273868,
+    "cleaned_characters": 25284,
+    "content_blocks": {
+        "headings": 27,
+        "paragraphs": 42,
+        "lists": 17,
+        "tables": 0
+    },
+    "cleaning_method": "BeautifulSoup HTML extraction",
+    "output_file": "data\\clean\\DOC04.txt"
+}

@@ -1,0 +1,89 @@
+# Shared configuration for the RAG question-answering project.
+#
+# Every member edits only the block they own. Numbers marked TODO must be
+# agreed by the whole group before the official experiment and then frozen.
+#
+# NEVER put API keys here. Use environment variables (see below).
+#
+# M2 owns `embedding` and `vector_store`. Changing any vector-affecting value
+# (provider, model, version, dimension, prefixes, normalize, metric,
+# store_similarity) makes an existing index stale: rebuild with
+#   python -m src.embed_index build
+# The build writes a fingerprint of these fields to artifacts/vector_db/manifest.json.
+
+# ---------------------------------------------------------------- corpus
+corpus:
+  # M1's checked-in manifest contains four English Wikivoyage documents only.
+  # M2's config says "Wikivoyage + Hong Kong Tourism Board guide" and en-zh;
+  # that extra source/bilingual scope is not present in M1's current corpus.
+  topic: "Hong Kong tourism (Wikivoyage, four documents)" # source: origin/m1-data docs/data_notes.md
+  version: v1                     # source: origin/m1-data config.yaml; M1 manifest
+  language: en                    # source: origin/m1-data docs/data_notes.md
+
+# ---------------------------------------------------------------- chunking (M1)
+chunking:
+  strategy_A:
+    chunk_size: 800               # characters; source: origin/m1-data config.yaml
+    overlap: 100                  # source: origin/m1-data config.yaml
+  strategy_B:
+    chunk_size: 1600              # source: origin/m1-data config.yaml
+    overlap: 100                  # source: origin/m1-data config.yaml
+  # actual chunk counts are recorded in docs/data_notes.md after the first run
+
+# ---------------------------------------------------------------- embedding (M2 / M3)
+embedding:
+  # provider: fastembed (ONNX, no PyTorch) | sentence_transformers | openai | hash
+  # `hash` is an offline smoke-test backend only; never use it for results.
+  provider: fastembed             # source: origin/m2-vector config.yaml; local build runtime: fastembed 0.7.4
+  model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 # source: origin/m2-vector config.yaml
+  version: main                   # source: origin/m2-vector config.yaml; current resolved model artifact commit is faf4aa4225822f3bc6376869cb1164e8e3feedd0 (not pinned by M2 loader)
+  dimension: 384                  # source: origin/m2-vector config.yaml; checked against model output
+  query_prefix: ""                # source: origin/m2-vector config.yaml
+  document_prefix: ""             # source: origin/m2-vector config.yaml
+  normalize: true                 # source: origin/m2-vector config.yaml
+  batch_size: 32                  # source: origin/m2-vector config.yaml
+  max_length: 512                 # source: origin/m2-vector config.yaml; tokens, enforced by sentence_transformers only
+  device: cpu                     # source: origin/m2-vector config.yaml
+  cache_dir: artifacts/models     # source: origin/m2-vector config.yaml; downloaded model files are local/ignored
+
+# ---------------------------------------------------------------- vector store (M2)
+vector_store:
+  backend: sqlite                 # source: origin/m2-vector config.yaml
+  collection_A: kb_A              # source: origin/m2-vector config.yaml
+  collection_B: kb_B              # source: origin/m2-vector config.yaml
+  root: artifacts/vector_db      # source: origin/m2-vector config.yaml
+  metric: cosine                  # source: origin/m2-vector config.yaml
+  store_similarity: true          # source: origin/m2-vector config.yaml; higher is better
+  max_top_k: 100                  # source: origin/m2-vector config.yaml
+
+# ---------------------------------------------------------------- retrieval (M3)
+retrieval:
+  top_k: 5                        # source: origin/m2-vector config.yaml and origin/m3-retrieval docs/retrieval.md
+  candidate_k: 100                # source: origin/m3-retrieval config.yaml; wider M2 candidate pool
+  rerank_method: hybrid_bm25      # source: origin/m3-retrieval config.yaml
+  semantic_weight: 0.55           # source: origin/m3-retrieval config.yaml
+  location_weight: 8.0            # source: origin/m3-retrieval config.yaml; calibrated on M1 development questions
+  score_threshold: null           # source: origin/m3-retrieval config.yaml
+
+# ---------------------------------------------------------------- generation (M4)
+generation:
+  provider: deepseek              # source: M4 configuration confirmed by user on 2026-11-21
+  model: deepseek-flash            # source: M4 configuration confirmed by user; runtime model name is supplied via LLM_MODEL
+  temperature: 0                  # source: M4 config; not applicable and not sent for DeepSeek Flash
+  max_tokens: 512                 # source: origin/m4-generation config.yaml and src/generate.py
+  prompt_version: answer_v1       # source: origin/m4-generation config.yaml
+  thinking: disabled              # source: M4 configuration confirmed by user; DeepSeek request setting
+  response_format: json_object    # source: M4 configuration confirmed by user; DeepSeek request setting
+  retry_limit: 0                  # source: M4 configuration confirmed by user on 2026-11-21
+  api_url_env: LLM_API_URL        # source: origin/m4-generation docs/generation.md
+  model_env: LLM_MODEL            # source: origin/m4-generation docs/generation.md
+  api_key_env: LLM_API_KEY        # source: origin/m4-generation config.yaml; never put the key in this file
+
+# ---------------------------------------------------------------- evaluation (M5)
+evaluation:
+  qa_set_version: v1              # source: main README.md / data/eval/README.md
+  answerable_questions: 24        # source: data/eval/qa.jsonl, authored from M1/M3 source-anchored candidates; minimum requirement is 20
+  unanswerable_questions: 5       # source: data/eval/qa.jsonl; corpus-absent refusal questions
+  metrics:
+    - hit_at_k                    # source: main config.yaml and M5 assignment
+    - answer_accuracy             # source: main config.yaml and M5 assignment

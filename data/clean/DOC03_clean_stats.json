@@ -1,0 +1,20 @@
+{
+    "doc_id": "DOC03",
+    "title": "New Territories",
+    "source": "Wikivoyage",
+    "revision_id": 5435967,
+    "source_url": "https://en.wikivoyage.org/w/index.php?oldid=5435967",
+    "license": "CC BY-SA 4.0",
+    "raw_file": "doc03_wikivoyage.html",
+    "raw_sha256": "549840a7b30d6ce7667afde7c6be008f6a7538c62a693d1b488e387f72ec936b",
+    "original_html_bytes": 444457,
+    "cleaned_characters": 33717,
+    "content_blocks": {
+        "headings": 31,
+        "paragraphs": 26,
+        "lists": 20,
+        "tables": 0
+    },
+    "cleaning_method": "BeautifulSoup HTML extraction",
+    "output_file": "data\\clean\\DOC03.txt"
+}

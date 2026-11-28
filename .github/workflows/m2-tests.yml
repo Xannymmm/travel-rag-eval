@@ -1,0 +1,40 @@
+name: M2 embedding and vector store tests
+
+on:
+  push:
+    branches:
+      - m2-vector
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/embed_index.py"
+      - "src/vector_store.py"
+      - "src/m2_adapter.py"
+      - "src/config.py"
+      - "src/embeddings.py"
+      - "src/make_examples.py"
+      - "tests/test_pipeline.py"
+      - "config.yaml"
+      - ".github/workflows/m2-tests.yml"
+
+jobs:
+  embedding-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install offline test dependencies
+        # The suite uses the deterministic 'hash' backend: no model download,
+        # no network, no API key.
+        run: python -m pip install numpy PyYAML
+      - name: Run M2 offline tests
+        run: python tests/test_pipeline.py

@@ -1,0 +1,191 @@
+name: M3 official M1 A/B retrieval
+
+on:
+  push:
+    branches:
+      - m3-retrieval
+    paths:
+      - "scripts/run_m3_official_m1.py"
+      - "scripts/evaluate_m3_supplemental.py"
+      - "examples/m3_supplemental_source_qa_v1.jsonl"
+      - "scripts/validate_m4_handoff.py"
+      - "tests/test_official_m1_runner.py"
+      - "tests/test_supplemental_m1_eval.py"
+      - ".github/workflows/m3-real-wikivoyage.yml"
+      - "src/**"
+      - "main.py"
+      - "config.yaml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/run_m3_official_m1.py"
+      - "scripts/evaluate_m3_supplemental.py"
+      - "examples/m3_supplemental_source_qa_v1.jsonl"
+      - "scripts/validate_m4_handoff.py"
+      - "tests/test_official_m1_runner.py"
+      - "tests/test_supplemental_m1_eval.py"
+      - ".github/workflows/m3-real-wikivoyage.yml"
+      - "src/**"
+      - "main.py"
+      - "config.yaml"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m3-official-m1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  official-m1-retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out M2 + M3 implementation
+        uses: actions/checkout@v4
+
+      - name: Check out the pinned official M1 dataset
+        uses: actions/checkout@v4
+        with:
+          ref: e53dbbaf373c298ddc38a97f5251ad0727ac156e
+          path: m1-source
+
+      - name: Check out M4 production generation interface
+        uses: actions/checkout@v4
+        with:
+          ref: cd68f24ad046fca334fbb0209645921f56ad3bc8
+          path: m4-source
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache the configured FastEmbed model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: ${{ runner.os }}-fastembed-${{ hashFiles('config.yaml') }}
+
+      - name: Install the real M2 embedding backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -c "from importlib.metadata import version; assert version('fastembed') == '0.7.4', version('fastembed')"
+
+
+      - name: Run M1's own A/B chunk validator
+        run: python m1-source/src/validate_chunks.py
+
+      - name: Test M3's official M1 provenance and gold-mapping validation
+        run: python -m unittest discover -s tests -p "test_official_m1_runner.py" -v
+
+      - name: Build M2 indexes from the exact M1 A/B JSONL and run M3 retrieval
+        run: |
+          M1_COMMIT="$(git -C m1-source rev-parse HEAD)"
+          python scripts/run_m3_official_m1.py \
+            --m1-root m1-source \
+            --m1-commit "$M1_COMMIT" \
+            --output-dir run-output/m3-official-m1-v1 \
+            --top-k 5
+
+      - name: Evaluate frozen M3 on 20 additional source-grounded M1 questions
+        run: |
+          python scripts/evaluate_m3_supplemental.py \
+            --run-dir run-output/m3-official-m1-v1 \
+            --questions examples/m3_supplemental_source_qa_v1.jsonl
+
+      - name: Smoke test the production M3 CLI against official M1 indexes
+        run: |
+          python -m src.retrieval \
+            --config run-output/m3-official-m1-v1/resolved_config.yaml \
+            --backend src.m2_adapter:create_backend \
+            --stream A \
+            --query "Which five geographical areas are identified as the main districts or island groups of Hong Kong?" \
+            > run-output/m3-official-m1-v1/cli_smoke_A.json
+          cat run-output/m3-official-m1-v1/cli_smoke_A.json
+          python -m src.retrieval \
+            --config run-output/m3-official-m1-v1/resolved_config.yaml \
+            --backend src.m2_adapter:create_backend \
+            --stream B \
+            --query "Which five geographical areas are identified as the main districts or island groups of Hong Kong?" \
+            > run-output/m3-official-m1-v1/cli_smoke_B.json
+          cat run-output/m3-official-m1-v1/cli_smoke_B.json
+
+      - name: Run real M3 main.py entry point without an LLM call
+        run: |
+          for strategy in A B; do
+            python main.py \
+              --config run-output/m3-official-m1-v1/resolved_config.yaml \
+              --stream "$strategy" \
+              --query "Which five geographical areas are identified as the main districts or island groups of Hong Kong?" \
+              > "run-output/m3-official-m1-v1/main_entry_${strategy}.json"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("run-output/m3-official-m1-v1")
+          for strategy in ("A", "B"):
+              payload = json.loads((root / f"main_entry_{strategy}.json").read_text())
+              assert payload["status"] == "approval_required", payload["status"]
+              assert payload["retrieval_status"] == "ok"
+              assert payload["generation"] is None
+              assert payload["result_use"] == "REAL_RETRIEVAL_ONLY_NO_LLM_CALL"
+              assert len(payload["retrieved"]) == 5
+              assert len(payload["generation_chunks"]) == 5
+              print(f"{strategy}: real M3 entrypoint retrieved 5 chunks; zero LLM calls")
+          PY
+
+      - name: Record the exact M4 source revision used by this integration run
+        run: git -C m4-source rev-parse HEAD > run-output/m3-official-m1-v1/m4_source_commit.txt
+
+      - name: Smoke test real M3 retrieval through M4's actual generator (synthetic callback only)
+        run: |
+          mkdir -p prompts
+          cp m4-source/src/generate.py src/generate.py
+          cp m4-source/prompts/answer_v1.txt prompts/answer_v1.txt
+          python main.py \
+            --config run-output/m3-official-m1-v1/resolved_config.yaml \
+            --stream A \
+            --query "Which five geographical areas are identified as the main districts or island groups of Hong Kong?" \
+            --mock-generation \
+            > run-output/m3-official-m1-v1/main_entry_mock_generation.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("run-output/m3-official-m1-v1/main_entry_mock_generation.json").read_text())
+          assert result["status"] == "answered", result
+          assert result["result_use"] == "SYNTHETIC_NOT_FOR_REPORT"
+          assert result["generation"]["citations"], result
+          assert result["generation"]["attempts"] == 1
+          print("M3 -> M4 real chunk handoff passed; synthetic callback; zero paid API calls")
+          PY
+          rm -f src/generate.py
+
+      - name: Validate the actual M4 input gate with M1-backed M3 results
+        run: |
+          python scripts/validate_m4_handoff.py \
+            --m4-source m4-source \
+            --handoff run-output/m3-official-m1-v1/m4_handoff.jsonl \
+            --output run-output/m3-official-m1-v1/m4_contract_validation.json
+
+      - name: Validate supplemental M3 chunks through M4's actual input gate
+        run: |
+          python scripts/validate_m4_handoff.py \
+            --m4-source m4-source \
+            --handoff run-output/m3-official-m1-v1/supplemental_m4_handoff.jsonl \
+            --output run-output/m3-official-m1-v1/supplemental_m4_validation.json
+
+      - name: Upload exact M1 sources, chunks, M2 indexes and M3 retrieval evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-official-m1-v1
+          path: run-output/m3-official-m1-v1/
+          if-no-files-found: warn
+          retention-days: 30

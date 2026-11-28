@@ -1,0 +1,163 @@
+{
+  "status": "REAL_M1_CORPUS_MEASURED_NOT_FINAL_M5_JUDGMENT",
+  "date_utc": "2026-11-21",
+  "source_run": "https://github.com/Yangliz08/CS5481-teamproject/actions/runs/44859694803",
+  "m1": {
+    "commit": "e53dbbaf373c298ddc38a97f5251ad0727ac156e",
+    "branch": "m1-data",
+    "source_documents": 4,
+    "strategy_A_chunks": 506,
+    "strategy_B_chunks": 225,
+    "source_offset_errors": 0,
+    "unchanged_chunk_ids": true,
+    "source_sha256": {
+      "A": "e818bfab2a41137bb7d4591bf89506b8058afddb247f1f58bbe27a0e68932a63",
+      "B": "4dd11d824030f1322a114575c3d8e9fea37b6e2230746449be2e0e4ffa0fac3a"
+    }
+  },
+  "m2": {
+    "backend": "sqlite",
+    "embedding_provider": "fastembed",
+    "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "dimension": 384,
+    "stored_chunks": 731,
+    "rejected_chunks": 0,
+    "failed_embeddings": 0,
+    "verification": "21/21 checks passed"
+  },
+  "m3": {
+    "top_k": 5,
+    "candidate_k": 100,
+    "method": "hybrid_bm25",
+    "semantic_weight": 0.55,
+    "location_weight": 8,
+    "comparison": "M2 vector-only top-5 vs M3 hybrid top-5"
+  },
+  "m1_candidate_set": {
+    "source": "M1 data/eval/m1_candidate_qa_mapped.jsonl",
+    "label_status": "M1 candidate labels; used for M3 section weight calibration; not held-out",
+    "question_count": 4,
+    "query_count": 8,
+    "A": {
+      "vector_only_hit_at_1": 0.25,
+      "vector_only_hit_at_3": 0.5,
+      "vector_only_hit_at_5": 0.5,
+      "hybrid_hit_at_1": 0.5,
+      "hybrid_hit_at_3": 0.75,
+      "hybrid_hit_at_5": 1,
+      "hybrid_gold_recall_at_5": 0.875,
+      "hybrid_all_gold_at_5": 0.75,
+      "candidate_recall_at_100": 1,
+      "vector_only_latency_ms": 13.4558,
+      "hybrid_latency_ms": 36.1665
+    },
+    "B": {
+      "vector_only_hit_at_1": 0,
+      "vector_only_hit_at_3": 0.25,
+      "vector_only_hit_at_5": 0.25,
+      "hybrid_hit_at_1": 1,
+      "hybrid_hit_at_3": 1,
+      "hybrid_hit_at_5": 1,
+      "hybrid_gold_recall_at_5": 1,
+      "hybrid_all_gold_at_5": 1,
+      "candidate_recall_at_100": 1,
+      "vector_only_latency_ms": 12.7137,
+      "hybrid_latency_ms": 56.3933
+    }
+  },
+  "supplemental_source_anchored_set": {
+    "source": "examples/m3_supplemental_source_qa_v1.jsonl",
+    "label_status": "developer-authored source anchors, not independently reviewed by M5, not used for M3 tuning",
+    "question_count": 20,
+    "distribution": {
+      "DOC01": 5,
+      "DOC02": 5,
+      "DOC03": 5,
+      "DOC04": 5
+    },
+    "query_count": 40,
+    "A": {
+      "vector_only_hit_at_1": 0.45,
+      "vector_only_hit_at_3": 0.7,
+      "vector_only_hit_at_5": 0.8,
+      "hybrid_hit_at_1": 0.7,
+      "hybrid_hit_at_3": 0.85,
+      "hybrid_hit_at_5": 0.95,
+      "vector_only_mrr_at_5": 0.5917,
+      "hybrid_mrr_at_5": 0.7917,
+      "candidate_recall_at_100": 1,
+      "vector_only_latency_ms": 11.6768,
+      "hybrid_latency_ms": 34.2421
+    },
+    "B": {
+      "vector_only_hit_at_1": 0.15,
+      "vector_only_hit_at_3": 0.25,
+      "vector_only_hit_at_5": 0.3,
+      "hybrid_hit_at_1": 0.45,
+      "hybrid_hit_at_3": 0.5,
+      "hybrid_hit_at_5": 0.5,
+      "vector_only_mrr_at_5": 0.2017,
+      "hybrid_mrr_at_5": 0.475,
+      "candidate_recall_at_100": 0.8,
+      "vector_only_latency_ms": 11.0335,
+      "hybrid_latency_ms": 56.0065
+    },
+    "failures": {
+      "A_hybrid_missed_gold_at_5": [
+        "M3_DIAG_01"
+      ],
+      "B_hybrid_missed_gold_at_5": [
+        "M3_DIAG_02",
+        "M3_DIAG_04",
+        "M3_DIAG_05",
+        "M3_DIAG_07",
+        "M3_DIAG_08",
+        "M3_DIAG_10",
+        "M3_DIAG_12",
+        "M3_DIAG_13",
+        "M3_DIAG_14",
+        "M3_DIAG_17"
+      ],
+      "B_gold_absent_from_dense_candidate_top_100": [
+        "M3_DIAG_02",
+        "M3_DIAG_05",
+        "M3_DIAG_07",
+        "M3_DIAG_10"
+      ]
+    }
+  },
+  "m4": {
+    "actual_production_answer_input_gate_successes": 48,
+    "original_M1_handoffs": 8,
+    "supplemental_handoffs": 40,
+    "api_calls": 0,
+    "generated_answers_verified": 0,
+    "reason": "CI deliberately has no authorized DeepSeek API credentials; all real inputs passed M4 validation and stopped at configuration_error"
+  },
+  "caveats": [
+    "Supplemental labels are exact-string source anchored, not independent M5 relevance judgments; alternative semantically relevant chunks may be missed.",
+    "Section-location weight was calibrated on M1's four developer questions and must be frozen before M5's independent evaluation.",
+    "Candidate recall@100 is a hard upper bound for any reranker that only reorders these candidates.",
+    "The M1 corpus uses fixed Wikivoyage revisions; treat date-sensitive facts as historical.",
+    "An LLM API key is required for paid generation and citation-quality evaluation."
+  ],
+  "artifact_outputs": [
+    "data/chunks/A.jsonl",
+    "data/chunks/B.jsonl",
+    "artifacts/vector_db/kb_A.sqlite3",
+    "artifacts/vector_db/kb_B.sqlite3",
+    "resolved_config.yaml",
+    "retrieval_results.jsonl",
+    "retrieval_summary.json",
+    "supplemental_qa_mapped.jsonl",
+    "supplemental_retrieval_results.jsonl",
+    "supplemental_summary.json",
+    "m4_handoff.jsonl",
+    "supplemental_m4_handoff.jsonl",
+    "m4_contract_validation.json",
+    "supplemental_m4_validation.json",
+    "m1_validation.json",
+    "m2_verification.json",
+    "run_manifest.json"
+  ]
+}

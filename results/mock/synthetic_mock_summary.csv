@@ -1,0 +1,3 @@
+﻿run_mode,result_use,stream,run_config,n_answerable,n_unanswerable,hit_at_k_numerator,hit_at_k_denominator,hit_at_k,answer_accuracy_numerator,answer_accuracy_denominator,answer_accuracy,manual_correctness_labels,refusal_correct_numerator,refusal_correct_denominator,refusal_rate,citation_valid_numerator,citation_valid_denominator,citation_valid_rate
+synthetic_mock,SYNTHETIC_NOT_FOR_REPORT,A,{},1,1,1,1,1.0,,1,PENDING_MANUAL_LABELS,0,1,1,1.0,2,2,1.0
+synthetic_mock,SYNTHETIC_NOT_FOR_REPORT,B,{},1,1,0,1,0.0,,1,PENDING_MANUAL_LABELS,0,1,1,1.0,2,2,1.0

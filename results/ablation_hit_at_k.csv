@@ -1,0 +1,5 @@
+﻿denominator,error_count,experiment,hit_at_k,location_weight,qid,strategy
+24,0,location_weight_0,0.9167,0.0,SUMMARY,A
+24,0,location_weight_0,0.7083,0.0,SUMMARY,B
+24,0,m3_default,0.9583,8.0,SUMMARY,A
+24,0,m3_default,0.625,8.0,SUMMARY,B

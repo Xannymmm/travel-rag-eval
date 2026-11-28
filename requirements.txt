@@ -1,0 +1,17 @@
+# Core (the pipeline runs with these two)
+numpy>=1.23
+PyYAML>=6.0
+
+# --- Choose ONE embedding backend -----------------------------------------
+# Recommended on a CPU-only laptop: ONNX, no PyTorch, ~100 MB model download.
+fastembed==0.7.4  # pinned to the runtime used for the current local M2 build
+#
+# Reference implementation (pulls PyTorch, ~1 GB):
+# sentence-transformers>=2.7
+#
+# OpenAI-compatible /embeddings endpoint: no extra package, set
+#   $env:EMBEDDING_API_KEY = "sk-..."
+#
+# --- Optional --------------------------------------------------------------
+# pytest>=7          # tests also run with `python tests/test_pipeline.py`
+# chromadb>=0.4      # only if the group switches vector_store.backend

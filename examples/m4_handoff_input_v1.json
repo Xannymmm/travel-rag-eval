@@ -1,0 +1,23 @@
+{
+  "question": "Where is Kowloon located relative to Hong Kong Island?",
+  "retrieved_chunks": [
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "kowloon",
+      "text": "Kowloon\nThe peninsula to the north of Hong Kong Island, with great views of the island.",
+      "section": "Districts / Kowloon"
+    },
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "new_territories",
+      "text": "New Territories\nThe New Territories contain a curious mix of small farms, villages, industrial installations, mountainous country parks and towns.",
+      "section": "Districts / New Territories"
+    },
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "lantau",
+      "text": "Lantau Island\nA large island west of Hong Kong Island. You will not find many idyllic villages, but once you get over the ramshackle buildings you will find beautiful mountains and beaches. The airport, Hong Kong Disneyland, and the Ngong Ping cable car are found here.",
+      "section": "Districts / Lantau Island"
+    }
+  ]
+}

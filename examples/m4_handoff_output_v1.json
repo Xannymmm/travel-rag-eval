@@ -1,0 +1,22 @@
+{
+  "answer": "Kowloon is the peninsula to the north of Hong Kong Island. [wv_hk_5431932:kowloon]",
+  "claims": [
+    {
+      "text": "Kowloon is the peninsula to the north of Hong Kong Island.",
+      "citations": [
+        {
+          "doc_id": "wv_hk_5431932",
+          "chunk_id": "kowloon"
+        }
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "kowloon"
+    }
+  ],
+  "status": "answered",
+  "attempts": 1
+}

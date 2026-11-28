@@ -1,0 +1,150 @@
+{
+  "data_status": "real_M1_A_B_FastEmbed_SQLite",
+  "m1_commit": "e53dbbaf373c298ddc38a97f5251ad0727ac156e",
+  "source_run": "https://github.com/Yangliz08/CS5481-teamproject/actions/runs/44859045067",
+  "embedding_model": "fastembed:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@d384",
+  "index_config_fingerprint": "3d1969691d58345b",
+  "explanation": "Actual M1-corpus ranked retrieval excerpt (three approved M1 QA questions x two streams); scores and latency are copied from the real Actions artifact, not synthetic. The text excerpts are shortened, and some top1 chunks are not gold. See full retrieval_results.jsonl in workflow artifact for full text and ranks.",
+  "samples": [
+    {
+      "qid": "M1_Q01",
+      "stream": "A",
+      "question": "Which five geographical areas are identified as the main districts or island groups of Hong Kong?",
+      "gold_chunk_ids": [
+        "DOC01_A_0002",
+        "DOC01_A_0003"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC01_A_0013",
+        "top1_cosine_score": 0.669879,
+        "latency_ms": 18.604
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC01_A_0003",
+        "top1_cosine_score": 0.65567,
+        "top1_hybrid_score": 0.941883,
+        "latency_ms": 48.897,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5431932",
+      "sampled_top1_location": "Districts",
+      "sampled_top1_text_excerpt": "Lantau Island (大嶼山) A large island west of Hong Kong Island."
+    },
+    {
+      "qid": "M1_Q01",
+      "stream": "B",
+      "question": "Which five geographical areas are identified as the main districts or island groups of Hong Kong?",
+      "gold_chunk_ids": [
+        "DOC01_B_0001"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC03_B_0000",
+        "top1_cosine_score": 0.650735,
+        "latency_ms": 15.762
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC01_B_0001",
+        "top1_cosine_score": 0.460814,
+        "top1_hybrid_score": 0.667516,
+        "latency_ms": 76.651,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5431932",
+      "sampled_top1_location": "Districts",
+      "sampled_top1_text_excerpt": "Kowloon (九龍) The peninsula to the north of Hong Kong Island"
+    },
+    {
+      "qid": "M1_Q02",
+      "stream": "A",
+      "question": "Which three notable sights or experiences are highlighted along the Tsim Sha Tsui waterfront?",
+      "gold_chunk_ids": [
+        "DOC02_A_0013",
+        "DOC02_A_0014"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC02_A_0037",
+        "top1_cosine_score": 0.656942,
+        "latency_ms": 14.323
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC02_A_0012",
+        "top1_cosine_score": 0.484026,
+        "top1_hybrid_score": 0.654529,
+        "latency_ms": 45.967,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5435962",
+      "sampled_top1_location": "See > Tsim Sha Tsui Waterfront",
+      "sampled_top1_text_excerpt": "views are at night when the colourful lights of global capitalism provide a powerful spectacle."
+    },
+    {
+      "qid": "M1_Q02",
+      "stream": "B",
+      "question": "Which three notable sights or experiences are highlighted along the Tsim Sha Tsui waterfront?",
+      "gold_chunk_ids": [
+        "DOC02_B_0006"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC01_B_0007",
+        "top1_cosine_score": 0.658645,
+        "latency_ms": 14.086
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC02_B_0006",
+        "top1_cosine_score": 0.366102,
+        "top1_hybrid_score": 0.591191,
+        "latency_ms": 75.29,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5435962",
+      "sampled_top1_location": "See > Tsim Sha Tsui Waterfront",
+      "sampled_top1_text_excerpt": "A Symphony of Lights. 8PM daily."
+    },
+    {
+      "qid": "M1_Q03",
+      "stream": "A",
+      "question": "How long is the NT Cycle Track Network, and between which two places does it extend?",
+      "gold_chunk_ids": [
+        "DOC03_A_0005"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC03_A_0006",
+        "top1_cosine_score": 0.466242,
+        "latency_ms": 14.272
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC03_A_0006",
+        "top1_cosine_score": 0.466242,
+        "top1_hybrid_score": 1,
+        "latency_ms": 45.428,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5435967",
+      "sampled_top1_location": "Get in > By bike",
+      "sampled_top1_text_excerpt": "rental shops along the trail that allow you to drop off your bike at other places along the trail."
+    },
+    {
+      "qid": "M1_Q03",
+      "stream": "B",
+      "question": "How long is the NT Cycle Track Network, and between which two places does it extend?",
+      "gold_chunk_ids": [
+        "DOC03_B_0002"
+      ],
+      "baseline": {
+        "top1_chunk_id": "DOC01_B_0045",
+        "top1_cosine_score": 0.392668,
+        "latency_ms": 14.195
+      },
+      "hybrid": {
+        "top1_chunk_id": "DOC03_B_0002",
+        "top1_cosine_score": 0.218329,
+        "top1_hybrid_score": 0.685396,
+        "latency_ms": 73.652,
+        "hit_at_5": 1
+      },
+      "sampled_top1_source": "https://en.wikivoyage.org/w/index.php?oldid=5435967",
+      "sampled_top1_location": "Get in > By bike",
+      "sampled_top1_text_excerpt": "The government has built a dedicated network of cycling paths known as the NT Cycle Track Network, stretching about 60km"
+    }
+  ]
+}

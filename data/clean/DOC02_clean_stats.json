@@ -1,0 +1,20 @@
+{
+    "doc_id": "DOC02",
+    "title": "Kowloon",
+    "source": "Wikivoyage",
+    "revision_id": 5435962,
+    "source_url": "https://en.wikivoyage.org/w/index.php?oldid=5435962",
+    "license": "CC BY-SA 4.0",
+    "raw_file": "doc02_wikivoyage.html",
+    "raw_sha256": "b2ed8905c48f4df0a8f6ac61c522649979f573476e25df81a3d9e1da99609862",
+    "original_html_bytes": 760573,
+    "cleaned_characters": 55830,
+    "content_blocks": {
+        "headings": 38,
+        "paragraphs": 30,
+        "lists": 26,
+        "tables": 2
+    },
+    "cleaning_method": "BeautifulSoup HTML extraction",
+    "output_file": "data\\clean\\DOC02.txt"
+}

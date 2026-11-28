@@ -1,0 +1,63 @@
+name: M5 evaluation validation
+
+on:
+  push:
+    branches:
+      - m5-eval
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "main.py"
+      - "src/generate.py"
+      - "src/evaluate.py"
+      - "src/validate_eval_set.py"
+      - "src/rebuild_summary.py"
+      - "src/validate_summary.py"
+      - "tests/test_main_entry.py"
+      - "tests/test_api_error_classification.py"
+      - "tests/test_generation.py"
+      - "tests/test_api_adapter.py"
+      - "tests/test_evaluation_config.py"
+      - "data/eval/**"
+      - "data/chunks/**"
+      - "results/per_question.csv"
+      - "results/summary.csv"
+      - ".github/workflows/m5-evaluation-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  evaluation-validation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Check out M5
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install offline evaluation dependencies
+        run: python -m pip install numpy PyYAML
+      - name: Compile evaluation modules and tests
+        run: python -m compileall -q src tests
+      - name: Test M4 generation, safe API errors and provider config
+        run: |
+          python -m unittest discover -s tests -p "test_generation.py" -v
+          python -m unittest discover -s tests -p "test_api_adapter.py" -v
+          python -m unittest discover -s tests -p "test_api_error_classification.py" -v
+      - name: Test M3 entry point, live-call gate and M4 response mapping
+        run: python -m unittest discover -s tests -p "test_main_entry.py" -v
+      - name: Test shared config forwarding and API approval gates
+        run: python -m unittest discover -s tests -p "test_evaluation_config.py" -v
+      - name: Validate the frozen 29-question set and A/B evidence mapping
+        run: python -m src.validate_eval_set --min-answerable 20 --min-unanswerable 5
+      - name: Recompute and validate recorded summary from per-question rows
+        run: python -m src.validate_summary --per-question results/per_question.csv --summary results/summary.csv
+      - name: Run synthetic-only evaluation plumbing smoke
+        run: python -m src.evaluate --mode mock --output-dir tmp/m5-mock

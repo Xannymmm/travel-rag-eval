@@ -1,0 +1,34 @@
+{
+  "title": "Hong Kong",
+  "source_url": "https://en.wikivoyage.org/wiki/Hong_Kong",
+  "revision_url": "https://en.wikivoyage.org/w/index.php?oldid=5431932&title=Hong_Kong",
+  "revision_id": 5431932,
+  "retrieved_at": "2026-11-17T08:09:58.673984+00:00",
+  "raw_sha256": "ee8e6403cb2833530fc2cd70dec65e29b93bad73cb48c00b562a432ade8bfaea",
+  "attribution": "Wikivoyage contributors; see source article history",
+  "history_url": "https://en.wikivoyage.org/w/index.php?title=Hong_Kong&action=history",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Three manually selected excerpts from Districts; HTML removed; whitespace normalized; district headings prepended. Full HTML snapshot stored separately in local project materials.",
+  "scope": "M4 development mini knowledge base, not M1 final corpus. Manual evidence injection, no vector retrieval.",
+  "chunks": [
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "kowloon",
+      "text": "Kowloon\nThe peninsula to the north of Hong Kong Island, with great views of the island.",
+      "section": "Districts / Kowloon"
+    },
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "new_territories",
+      "text": "New Territories\nThe New Territories contain a curious mix of small farms, villages, industrial installations, mountainous country parks and towns.",
+      "section": "Districts / New Territories"
+    },
+    {
+      "doc_id": "wv_hk_5431932",
+      "chunk_id": "lantau",
+      "text": "Lantau Island\nA large island west of Hong Kong Island. You will not find many idyllic villages, but once you get over the ramshackle buildings you will find beautiful mountains and beaches. The airport, Hong Kong Disneyland, and the Ngong Ping cable car are found here.",
+      "section": "Districts / Lantau Island"
+    }
+  ]
+}
